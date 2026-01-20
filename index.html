@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Multi-Language Type Master 2026 - Ultra Edition</title>
+    <style>
+        :root {
+            --bg-main: #4834d4;
+            --bg-card: #ffffff;
+            --primary: #686de0;
+            --accent: #f0932b;
+            --key-shadow: #dff9fb;
+            --text-color: #130f40;
+            --correct: #6ab04c;
+            --wrong: #eb4d4b;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        .master-container {
+            background: var(--bg-card);
+            width: 95%;
+            max-width: 1200px;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Navigations-Bereich */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 20px;
+        }
+
+        .lang-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .lang-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .lang-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Trainings-Bereich */
+        .training-zone {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .word-box {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            letter-spacing: 5px;
+            color: #ccc;
+            text-transform: uppercase;
+        }
+
+        .char-current { color: var(--primary); border-bottom: 6px solid var(--accent); }
+        .char-done { color: var(--correct); }
+
+        /* Hand-Führung Visualisierung */
+        .hands-svg-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin: 20px 0;
+        }
+
+        .hand-svg { width: 220px; height: 220px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1)); }
+        .finger-node { fill: #d1d8e0; transition: fill 0.3s, transform 0.3s; }
+        .finger-active { fill: var(--accent) !important; transform: translateY(-5px); }
+
+        /* Die virtuelle Tastatur */
+        .keyboard-wrap {
+            background: #1e272e;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .row { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+
+        .k {
+            width: 55px; height: 55px;
+            background: #fff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #bdc3c7;
+        }
+
+        .k-target { background: var(--accent) !important; color: white; transform: translateY(2px); box-shadow: 0 0px 0 #b45309; }
+        .space-bar { width: 400px; }
+    </style>
+</head>
+<body>
+
+<div class="master-container">
+    <div class="nav-bar">
+        <div class="lang-grid" id="langSwitcher">
+            </div>
+        <div class="stats">
+            <strong>WPM: <span id="wpm">0</span></strong> | 
+            <strong>Fehler: <span id="errors">0</span></strong>
+        </div>
+    </div>
+
+    <div class="training-zone">
+        <h2 id="currentLangTitle">DEUTSCH - MODUS</h2>
+        <div class="word-box" id="wordContainer"></div>
+        
+        <div class="hands-svg-container">
+            <svg class="hand-svg" viewBox="0 0 100 100">
+                <circle id="f-L5" cx="15" cy="40" r="8" class="finger-node" />
+                <circle id="f-L4" cx="30" cy="20" r="8" class="finger-node" />
+                <circle id="f-L3" cx="50" cy="10" r="8" class="finger-node" />
+                <circle id="f-L2" cx="70" cy="25" r="8" class="finger-node" />
+                <circle id="f-L1" cx="85" cy="65" r="10" class="finger-node" />
+                <path d="M10,80 Q50,105 90,80 L90,100 L10,100 Z" fill="#eee" />
+            </svg>
+            <svg class="hand-svg" viewBox="0 0 100 100">
+                <circle id="f-R1" cx="15" cy="65" r="10" class="finger-node" />
+                <circle id="f-R2" cx="30" cy="25" r="8" class="finger-node" />
+                <circle id="f-R3" cx="50" cy="10" r="8" class="finger-node" />
+                <circle id="f-R4" cx="70" cy="20" r="8" class="finger-node" />
+                <circle id="f-R5" cx="85" cy="40" r="8" class="finger-node" />
+                <path d="M10,80 Q50,105 90,80 L90,100 L10,100 Z" fill="#eee" />
+            </svg>
+        </div>
+
+        <div class="keyboard-wrap" id="kbContainer"></div>
+    </div>
+</div>
+
+<script>
+const ENGINE = {
+    // DIE GROSSE WORTBANK FÜR 14 SPRACHEN
+    db: {
+        de: { n: "Deutsch", w: ["Donaudampfschiff", "Rechtsschutz", "Haftpflicht", "Streichholzschachtel", "Eichhörnchen", "Fernseher", "Bahnhof", "Kühlschrank", "Abenteuer", "Zwischendurch", "Vollständigkeit", "Möglichkeiten", "Herausforderung", "Lebensfreude", "Frühstück", "Gesellschaft"] },
+        en: { n: "English", w: ["Keyboard", "Sunshine", "Challenge", "Mountain", "Knowledge", "Strength", "Education", "Universe", "Beautiful", "Experience", "Freedom", "Language", "Everything", "Success", "Business", "Development"] },
+        fr: { n: "Français", w: ["Bonjour", "Bibliothèque", "Ordinateur", "Fraternité", "Liberté", "Développement", "Magnifique", "Maintenant", "Travailler", "Apprendre", "Écouter", "Regarder", "Félicitations", "République", "Français", "Voyage"] },
+        es: { n: "Español", w: ["Computadora", "Desarrollo", "Conocimiento", "Habilidades", "Inteligencia", "Tecnología", "Experiencia", "Oportunidad", "Celebración", "Importante", "Diccionario", "Diferencia", "Educación", "Felicidad", "Generación"] },
+        it: { n: "Italiano", w: ["Buongiorno", "Arrivederci", "Bellissimo", "Esperienza", "Conoscenza", "Sviluppo", "Importante", "Dizionario", "Educazione", "Felicita", "Generazione", "Macchina", "Ristorante", "Settimana", "Pomodoro"] },
+        pl: { n: "Polski", w: ["Cześć", "Dziękuję", "Przepraszam", "Komputer", "Nauczyciel", "Szkoła", "Wiedza", "Rozwój", "Doświadczenie", "Możliwość", "Szczęście", "Przyszłość", "Środowisko", "Technologia", "Programowanie"] },
+        tr: { n: "Türkçe", w: ["Merhaba", "Bilgisayar", "Öğrenmek", "Geliştirmek", "Deneyim", "Gelecek", "Mutluluk", "Önemli", "Teknoloji", "Programlama", "Üniversite", "Kütüphane", "Arkadaşlık", "Yolculuk", "Başarı"] },
+        ru: { n: "Русский", w: ["Компьютер", "Знание", "Развитие", "Опыт", "Счастье", "Будущее", "Возможность", "Технология", "Образование", "Программирование", "Здравствуйте", "Спасибо", "Пожалуйста", "Книга", "Дружба"] },
+        nl: { n: "Nederlands", w: ["Computer", "Ontwikkeling", "Kennis", "Ervaring", "Toekomst", "Geluk", "Belangrijk", "Technologie", "Programmeren", "Universiteit", "Bibliotheek", "Vriendschap", "Reizen", "Succes", "Gezellig"] },
+        pt: { n: "Português", w: ["Computador", "Desenvolvimento", "Conhecimento", "Experiência", "Futuro", "Felicidade", "Importante", "Tecnologia", "Programação", "Universidade", "Biblioteca", "Amizade", "Viagem", "Sucesso", "Obrigado"] },
+        sv: { n: "Svenska", w: ["Dator", "Utveckling", "Kunskap", "Erfarenhet", "Framtid", "Lycka", "Viktigt", "Teknologi", "Programmering", "Universitet", "Bibliotek", "Vänskap", "Resa", "Framgång", "Tack"] },
+        da: { n: "Dansk", w: ["Computer", "Udvikling", "Kendskab", "Erfaring", "Fremtid", "Lykke", "Vigtigt", "Teknologi", "Programmering", "Universitet", "Bibliotek", "Venskab", "Rejse", "Succes", "Tak"] },
+        no: { n: "Norsk", w: ["Datamaskin", "Utvikling", "Kunnskap", "Erfaring", "Fremtid", "Lykke", "Viktig", "Teknologi", "Programmering", "Universitet", "Bibliotek", "Vennskap", "Reise", "Suksess", "Takk"] },
+        fi: { n: "Suomi", w: ["Tietokone", "Kehitys", "Tieto", "Kokemus", "Tulevaisuus", "Onni", "Tärkeä", "Teknologia", "Ohjelmointi", "Yliopisto", "Kirjasto", "Ystävyys", "Matka", "Menestys", "Kiitos"] }
+    },
+
+    fMap: {
+        'A':'L5','Q':'L5','Y':'L5','1':'L5','S':'L4','W':'L4','X':'L4','2':'L4','D':'L3','E':'L3','C':'L3','3':'L3',
+        'F':'L2','G':'L2','R':'L2','T':'L2','V':'L2','B':'L2','4':'L2','5':'L2',
+        'H':'R2','J':'R2','U':'R2','Z':'R2','N':'R2','M':'R2','6':'R2','7':'R2',
+        'K':'R3','I':'R3','8':'R3',',':'R3',
+        'L':'R4','O':'R4','9':'R4','.':'R4',
+        'Ö':'R5','Ä':'R5','P':'R5','Ü':'R5','0':'R5','ß':'R5','-':'R5','+':'R5','*':'R5',
+        ' ':'R1'
+    },
+
+    curLang: 'de',
+    curWord: '',
+    curIdx: 0,
+
+    init() {
+        this.renderLangs();
+        this.renderKB();
+        this.newWord();
+        window.addEventListener('keydown', (e) => this.handle(e));
+    },
+
+    renderLangs() {
+        const div = document.getElementById('langSwitcher');
+        Object.keys(this.db).forEach(k => {
+            const b = document.createElement('button');
+            b.className = 'lang-btn' + (k === this.curLang ? ' active' : '');
+            b.innerText = this.db[k].n;
+            b.onclick = () => this.setLang(k);
+            div.appendChild(b);
+        });
+    },
+
+    setLang(k) {
+        this.curLang = k;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('currentLangTitle').innerText = this.db[k].n.toUpperCase() + " - MODUS";
+        this.newWord();
+    },
+
+    renderKB() {
+        const c = document.getElementById('kbContainer');
+        const rows = [ ["1","2","3","4","5","6","7","8","9","0","ß"], ["Q","W","E","R","T","Z","U","I","O","P","Ü"], ["A","S","D","F","G","H","J","K","L","Ö","Ä"], ["Y","X","C","V","B","N","M",",",".","-"] ];
+        rows.forEach(r => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'row';
+            r.forEach(k => {
+                const kDiv = document.createElement('div');
+                kDiv.className = 'k';
+                kDiv.id = 'key-' + k;
+                kDiv.innerText = k;
+                rowDiv.appendChild(kDiv);
+            });
+            c.appendChild(rowDiv);
+        });
+        const sp = document.createElement('div');
+        sp.className = 'row';
+        sp.innerHTML = '<div class="k space-bar" id="key- ">LEERTASTE</div>';
+        c.appendChild(sp);
+    },
+
+    newWord() {
+        const list = this.db[this.curLang].w;
+        this.curWord = list[Math.floor(Math.random() * list.length)].toUpperCase();
+        this.curIdx = 0;
+        this.drawWord();
+        this.showHints();
+    },
+
+    drawWord() {
+        const cont = document.getElementById('wordContainer');
+        cont.innerHTML = this.curWord.split('').map((c, i) => {
+            let cls = i < this.curIdx ? 'char-done' : (i === this.curIdx ? 'char-current' : '');
+            return `<span class="${cls}">${c}</span>`;
+        }).join('');
+    },
+
+    showHints() {
+        document.querySelectorAll('.k').forEach(k => k.classList.remove('k-target'));
+        document.querySelectorAll('.finger-node').forEach(f => f.classList.remove('finger-active'));
+        
+        const target = this.curWord[this.curIdx];
+        const key = document.getElementById('key-' + target);
+        if(key) key.classList.add('k-target');
+        
+        const fId = this.fMap[target];
+        if(fId) document.getElementById('f-' + fId).classList.add('finger-active');
+    },
+
+    handle(e) {
+        const p = e.key.toUpperCase();
+        if(p === this.curWord[this.curIdx]) {
+            this.curIdx++;
+            if(this.curIdx >= this.curWord.length) {
+                this.newWord();
+            } else {
+                this.drawWord();
+                this.showHints();
+            }
+        }
+    }
+};
+
+ENGINE.init();
+</script>
+</body>
+</html>
